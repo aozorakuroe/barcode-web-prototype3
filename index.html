@@ -1,0 +1,50 @@
+<script>
+const fileInput = document.getElementById("fileInput");
+const resultDiv = document.getElementById("result");
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  Quagga.decodeSingle({
+    src: URL.createObjectURL(file),
+    numOfWorkers: 0,
+    inputStream: {
+      size: 640
+    },
+    locator: {
+      patchSize: "medium",
+      halfSample: true
+    },
+    decoder: {
+      readers: [
+        "ean_13_reader"
+      ]
+    }
+  }, function(result) {
+    if (result && result.codeResult) {
+      const code = result.codeResult.code;
+
+      if (/^978\d{10}$/.test(code)) {
+        resultDiv.innerHTML = `
+          読み取り成功：<br>
+          <input type="text" value="${code}" id="jan" readonly>
+          <br><br>
+          <button onclick="copy()">コピー</button>
+        `;
+      } else {
+        resultDiv.textContent = "EAN-13は検出されましたが、978から始まるISBNではありません。";
+      }
+    } else {
+      resultDiv.textContent = "バーコードを読み取れませんでした。";
+    }
+  });
+});
+
+function copy() {
+  const input = document.getElementById("jan");
+  input.select();
+  document.execCommand("copy");
+  alert("コピーしました。");
+}
+</script>
